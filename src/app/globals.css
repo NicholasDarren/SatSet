@@ -1,0 +1,314 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Brand Colors */
+    --color-primary: #FF6B00;
+    --color-primary-50: #FFF4E6;
+    --color-primary-100: #FFE8CC;
+    --color-primary-500: #FF6B00;
+    --color-primary-600: #CC5500;
+
+    --color-secondary: #2D3436;
+    --color-secondary-50: #F5F6F6;
+    --color-secondary-400: #7A8286;
+    --color-secondary-600: #2D3436;
+
+    --color-accent: #00D9A5;
+    --color-accent-50: #E6FFF9;
+    --color-accent-500: #00D9A5;
+    --color-accent-600: #00AE85;
+
+    /* Background & Surface */
+    --color-background: #FAFAFA;
+    --color-surface: #FFFFFF;
+
+    /* Text Colors */
+    --color-text-primary: #2D3436;
+    --color-text-secondary: #636E72;
+    --color-text-muted: #B2BEC3;
+
+    /* Status Colors */
+    --color-error: #E74C3C;
+    --color-warning: #F39C12;
+    --color-success: #00D9A5;
+    --color-info: #3498DB;
+
+    /* Border */
+    --color-border: #DFE6E9;
+
+    /* Spacing */
+    --spacing-unit: 4px;
+  }
+
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Focus states */
+  *:focus-visible:not(input):not(textarea):not(select) {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-primary), 0 0 0 4px var(--color-background);
+  }
+}
+
+@layer components {
+  /* Button variants */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-primary-600);
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background-color: var(--color-secondary);
+    color: white;
+  }
+
+  .btn-secondary:hover {
+    background-color: #1a1f20;
+  }
+
+  .btn-outline {
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+    background-color: transparent;
+  }
+
+  .btn-outline:hover {
+    background-color: var(--color-primary);
+    color: white;
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--color-secondary);
+  }
+
+  .btn-ghost:hover {
+    background-color: var(--color-secondary-50);
+  }
+
+  /* Card styles */
+  .card {
+    background-color: var(--color-surface);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.2s;
+  }
+
+  .card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .card-interactive {
+    cursor: pointer;
+  }
+
+  .card-interactive:active {
+    transform: scale(0.99);
+  }
+
+  /* Input styles */
+  .input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    font-size: 16px;
+    color: var(--color-secondary);
+    transition: all 0.2s;
+  }
+
+  .input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.1);
+  }
+
+  .input:disabled {
+    background-color: var(--color-secondary-50);
+    cursor: not-allowed;
+  }
+
+  .input-error {
+    border-color: var(--color-error);
+  }
+
+  .input-error:focus {
+    border-color: var(--color-error);
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+  }
+
+  /* Badge styles */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .badge-primary {
+    background-color: var(--color-primary-50);
+    color: var(--color-primary);
+  }
+
+  .badge-success {
+    background-color: var(--color-accent-50);
+    color: var(--color-accent);
+  }
+
+  .badge-error {
+    background-color: #fef2f2;
+    color: var(--color-error);
+  }
+
+  .badge-warning {
+    background-color: #fef9e7;
+    color: var(--color-warning);
+  }
+
+  .badge-info {
+    background-color: #ebf5fb;
+    color: var(--color-info);
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 8px 16px;
+    z-index: 50;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+  }
+
+  /* Skeleton loading */
+  .skeleton {
+    background: linear-gradient(to right, var(--color-secondary-50), #f0f0f0, var(--color-secondary-50));
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Safe area for mobile */
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@layer utilities {
+  /* Text utilities */
+  .text-body {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .text-body-small {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .text-caption {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Truncate */
+  .line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Hide scrollbar */
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Touch target size for mobile */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+}

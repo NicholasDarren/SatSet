@@ -1,0 +1,300 @@
+// ============================================================
+// SATSET App - Prisma Schema
+// Aplikasi Jasa Antar (Makanan, Barang, Print)
+// ============================================================
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================================
+// ENUMS (Converted to String for SQLite compatibility)
+// ============================================================
+
+// ============================================================
+// USER
+// ============================================================
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  phone     String?
+  major     String?  // Jurusan
+  role      String   @default("CUSTOMER")
+  avatar    String?
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  merchant      Merchant?
+  hustler       Hustler?
+  ordersAsCustomer  Order[]        @relation("CustomerOrders")
+  sentChats       Chat[]          @relation("SenderChats")
+  notifications   Notification[]
+  reviews         Review[]
+  wishlists       Wishlist[]
+}
+
+// ============================================================
+// MERCHANT
+// ============================================================
+
+model Merchant {
+  id          String       @id @default(uuid())
+  userId      String       @unique
+  name        String
+  type        String
+  description String?
+  address     String
+  phone       String?
+  rating      Float        @default(0)
+  isOpen      Boolean      @default(true)
+  image       String?
+  deliveryFee Float        @default(0)
+  minOrder    Float        @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relationships
+  user       User        @relation(fields: [userId], references: [id])
+  menuItems  MenuItem[]
+  orders     Order[]
+  wishlists  Wishlist[]
+
+  @@index([userId])
+}
+
+// ============================================================
+// MENU ITEM
+// ============================================================
+
+model MenuItem {
+  id          String   @id @default(uuid())
+  merchantId  String
+  name        String
+  description String?
+  price       Float
+  category    String?
+  image       String?
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  merchant    Merchant     @relation(fields: [merchantId], references: [id])
+  orderItems  OrderItem[]
+
+  @@index([merchantId])
+}
+
+// ============================================================
+// ORDER
+// ============================================================
+
+model Order {
+  id               String         @id @default(uuid())
+  orderNumber      String         @unique
+  customerId       String
+  merchantId       String
+  hustlerId        String?
+  status           String         @default("PENDING")
+  subtotal         Float
+  deliveryFee      Float          @default(0)
+  total            Float
+  paymentMethod    String?
+  paymentStatus    String         @default("PENDING")
+  deliveryAddress  String
+  notes            String?
+  estimatedTime    DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  // Relationships
+  customer       User          @relation("CustomerOrders", fields: [customerId], references: [id])
+  merchant      Merchant      @relation(fields: [merchantId], references: [id])
+  hustler       Hustler?      @relation("HustlerOrders", fields: [hustlerId], references: [id])
+  items         OrderItem[]
+  payment       Payment?
+  review        Review?
+  chats         Chat[]
+
+  @@index([customerId])
+  @@index([merchantId])
+  @@index([hustlerId])
+  @@index([status])
+}
+
+// ============================================================
+// ORDER ITEM
+// ============================================================
+
+model OrderItem {
+  id         String   @id @default(uuid())
+  orderId    String
+  menuItemId String
+  quantity   Int
+  price      Float
+  notes      String?
+
+  // Relationships
+  order     Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem  MenuItem  @relation(fields: [menuItemId], references: [id])
+
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+// ============================================================
+// HUSTLER
+// ============================================================
+
+model Hustler {
+  id           String      @id @default(uuid())
+  userId       String      @unique
+  vehicleType  String?
+  licensePlate String?
+  isOnline     Boolean     @default(false)
+  currentLat   Float?
+  currentLng   Float?
+  rating       Float       @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  // Relationships
+  user    User     @relation(fields: [userId], references: [id])
+  orders  Order[]  @relation("HustlerOrders")
+
+  @@index([userId])
+  @@index([isOnline])
+}
+
+// ============================================================
+// PAYMENT
+// ============================================================
+
+model Payment {
+  id            String        @id @default(uuid())
+  orderId       String        @unique
+  method        String
+  amount        Float
+  status        String        @default("PENDING")
+  transactionId String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  // Relationships
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@index([status])
+}
+
+// ============================================================
+// CHAT
+// ============================================================
+
+model Chat {
+  id        String   @id @default(uuid())
+  orderId   String
+  senderId  String
+  message   String
+  createdAt DateTime @default(now())
+
+  // Relationships
+  order  Order @relation(fields: [orderId], references: [id])
+  sender User  @relation("SenderChats", fields: [senderId], references: [id])
+
+  @@index([orderId])
+  @@index([senderId])
+}
+
+// ============================================================
+// NOTIFICATION
+// ============================================================
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  title     String
+  body      String
+  type      String
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  // Relationships
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([isRead])
+}
+
+// ============================================================
+// REVIEW
+// ============================================================
+
+model Review {
+  id        String   @id @default(uuid())
+  orderId   String   @unique
+  userId    String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  order Order @relation(fields: [orderId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+// ============================================================
+// PROMO
+// ============================================================
+
+model Promo {
+  id            String    @id @default(uuid())
+  code          String    @unique
+  description   String?
+  discountType  String    // PERCENTAGE or FIXED
+  discountValue Float
+  minOrder      Float     @default(0)
+  maxDiscount   Float?
+  startDate     DateTime
+  endDate       DateTime
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([code])
+  @@index([isActive])
+}
+
+// ============================================================
+// WISHLIST
+// ============================================================
+
+model Wishlist {
+  id         String   @id @default(uuid())
+  userId     String
+  merchantId String
+  createdAt  DateTime @default(now())
+
+  // Relationships
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, merchantId])
+  @@index([userId])
+  @@index([merchantId])
+}
